@@ -3,16 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Student Academic Performance Analyzer — A Linear Algebra web application for MATH 018 demonstrating vectors, dot products, matrices, and matrix-vector multiplication.">
-  <title>Student Academic Performance Analyzer | MATH 018</title>
+  <meta name="description" content="Student Academic Performance Analyzer — Dual-role web application for students to monitor scores and GWA, and for professors to manage student records and analyze class performance.">
+  <title>Student Academic Performance Analyzer | Group 5</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Mobile Backdrop Overlay -->
+  <!-- Global Loading Overlay -->
+  <div id="global-loader" class="global-loader hidden" aria-live="polite" aria-busy="true">
+    <div class="loader-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="global-loader-text">Loading workspace...</span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PRE-AUTH VIEW 1: ROLE SELECTION LANDING PAGE
+       ========================================================================= -->
+  <div id="landing-screen" class="public-screen">
+    <header class="public-topbar">
+      <div class="public-brand">
+        <img src="assets/favicon.svg" alt="" width="34" height="34">
+        <div>
+          <span class="public-brand-title">Student Academic Performance Analyzer</span>
+          <span class="public-brand-sub">Linear Algebra • Group 5</span>
+        </div>
+      </div>
+      <span class="course-pill">MATH 018 • Academic Platform</span>
+    </header>
+
+    <main class="landing-main">
+      <div class="landing-hero">
+        <span class="badge badge-primary">Academic Performance Monitoring</span>
+        <h1>Track, Calculate, and Analyze Academic Performance</h1>
+        <p>
+          A unified academic workspace designed for both students and professors. Select your role below to open your dashboard directly.
+        </p>
+      </div>
+
+      <div class="role-card-grid">
+        <!-- Student Role Card -->
+        <article class="role-card role-card-student">
+          <div class="role-card-icon role-icon-student" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <h2>Student</h2>
+          <p class="role-card-desc">
+            Monitor your personal academic performance, record scores across quizzes, activities, projects, and exams, and calculate your current GWA.
+          </p>
+          <ul class="role-feature-list">
+            <li>Manage your own subjects, credit units, and grading weights</li>
+            <li>Record assessments with instant percentage &amp; weighted grade estimates</li>
+            <li>Configurable GWA Calculator (Unit-Weighted &amp; Simple Average)</li>
+            <li>View official professor-recorded grades &amp; personal analytics privately</li>
+          </ul>
+          <button type="button" id="btn-choose-student" class="btn btn-primary btn-block" data-select-role="student">
+            Continue as Student &rarr;
+          </button>
+        </article>
+
+        <!-- Professor Role Card -->
+        <article class="role-card role-card-professor">
+          <div class="role-card-icon role-icon-professor" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h2>Professor</h2>
+          <p class="role-card-desc">
+            Manage student rosters, configure subject grading weights, publish official grades to student portals, and analyze class-wide performance trends.
+          </p>
+          <ul class="role-feature-list">
+            <li>Complete student directory management &amp; individual academic profiles</li>
+            <li>Subject grading schemes with enforced 100% component weight totals</li>
+            <li>Record granular assessments and publish official grades to students</li>
+            <li>Class-wide analytics, academic support alerts, and printable reports</li>
+          </ul>
+          <button type="button" id="btn-choose-professor" class="btn btn-secondary btn-block" data-select-role="professor">
+            Continue as Professor &rarr;
+          </button>
+        </article>
+      </div>
+
+      <p class="landing-security-note">
+        Role selection separates the Student and Professor interfaces for academic demonstration. All records are stored locally in this browser using LocalStorage and do not synchronize across devices.
+      </p>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SHELL (PRESERVED VISUAL DESIGN)
+       ========================================================================= -->
   <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-  <div class="app-shell">
+  <div id="app-shell" class="app-shell hidden">
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-header">
@@ -22,7 +112,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-title">Academic Analyzer</span>
-            <span class="brand-subtitle">Linear Algebra • Group 5</span>
+            <span class="brand-subtitle" id="sidebar-role-subtitle">Linear Algebra • Group 5</span>
           </div>
         </div>
         <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
@@ -32,83 +122,138 @@
         </button>
       </div>
 
-      <nav class="sidebar-nav">
-        <p class="nav-group-label">Overview</p>
-        <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
+      <!-- STUDENT SIDEBAR MENU (7 ITEMS) -->
+      <nav id="nav-student" class="sidebar-nav hidden" aria-label="Student Navigation">
+        <p class="nav-group-label">Student Workspace</p>
+        <button type="button" class="nav-item active" data-view="stu-dashboard">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="9" rx="1"/>
-            <rect x="14" y="3" width="7" height="5" rx="1"/>
-            <rect x="14" y="12" width="7" height="9" rx="1"/>
-            <rect x="3" y="16" width="7" height="5" rx="1"/>
+            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
           </svg>
           <span>Dashboard</span>
         </button>
 
-        <p class="nav-group-label">Academic Records</p>
+        <button type="button" class="nav-item" data-view="stu-subjects">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>My Subjects</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="stu-assessments">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>My Scores &amp; Assessments</span>
+        </button>
+
+        <p class="nav-group-label">Standing &amp; Insights</p>
+        <button type="button" class="nav-item" data-view="stu-gwa">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/>
+            <line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/>
+          </svg>
+          <span>GWA Calculator</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="stu-analytics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="0.5"/>
+            <rect x="12" y="6" width="3" height="11" rx="0.5"/><rect x="17" y="13" width="3" height="4" rx="0.5"/>
+          </svg>
+          <span>Student Analytics</span>
+        </button>
+
+        <p class="nav-group-label">Account</p>
+        <button type="button" class="nav-item" data-view="profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>My Profile</span>
+        </button>
+
+        <button type="button" class="nav-item nav-item-logout" data-action="switch-role">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Switch Role</span>
+        </button>
+      </nav>
+
+      <!-- PROFESSOR SIDEBAR MENU (8 ITEMS — LINEAR ALGEBRA TAB REMOVED) -->
+      <nav id="nav-professor" class="sidebar-nav hidden" aria-label="Professor Navigation">
+        <p class="nav-group-label">Overview</p>
+        <button type="button" class="nav-item active" data-view="prof-dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <p class="nav-group-label">Academic Management</p>
         <button type="button" class="nav-item" data-view="students">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
-          <span>Students</span>
+          <span>Student Management</span>
         </button>
 
         <button type="button" class="nav-item" data-view="subjects">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
           </svg>
-          <span>Subjects</span>
+          <span>Subject Management</span>
         </button>
 
         <button type="button" class="nav-item" data-view="grades">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 11l3 3L22 4"/>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
           </svg>
           <span>Grade Management</span>
         </button>
 
-        <p class="nav-group-label">Analytics &amp; Mathematics</p>
+        <p class="nav-group-label">Analytics &amp; Reporting</p>
         <button type="button" class="nav-item" data-view="analysis">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 3v18h18"/>
-            <rect x="7" y="10" width="3" height="7" rx="0.5"/>
-            <rect x="12" y="6" width="3" height="11" rx="0.5"/>
-            <rect x="17" y="13" width="3" height="4" rx="0.5"/>
+            <path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="0.5"/>
+            <rect x="12" y="6" width="3" height="11" rx="0.5"/><rect x="17" y="13" width="3" height="4" rx="0.5"/>
           </svg>
-          <span>Performance Analysis</span>
+          <span>Analytics &amp; Mathematics</span>
         </button>
 
-        <button type="button" class="nav-item" data-view="linalg">
+        <button type="button" class="nav-item" data-view="prof-reports">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 4H4v16h3"/>
-            <path d="M17 4h3v16h-3"/>
-            <circle cx="9.5" cy="9" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="14.5" cy="9" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="9.5" cy="15" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="14.5" cy="15" r="1.1" fill="currentColor" stroke="none"/>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
           </svg>
-          <span>Linear Algebra</span>
+          <span>Reports</span>
         </button>
 
-        <p class="nav-group-label">System</p>
-        <button type="button" class="nav-item" data-view="settings">
+        <p class="nav-group-label">Account</p>
+        <button type="button" class="nav-item" data-view="profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
           </svg>
-          <span>Settings</span>
+          <span>My Profile</span>
+        </button>
+
+        <button type="button" class="nav-item nav-item-logout" data-action="switch-role">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Switch Role</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <div class="storage-indicator">
           <span class="status-dot" aria-hidden="true"></span>
-          <div>
-            <strong>Local Browser Storage</strong>
-            <span class="storage-meta" id="sidebar-storage-meta">Saved locally in browser</span>
+          <div style="min-width:0;">
+            <strong id="sidebar-user-name">Active Profile</strong>
+            <span class="storage-meta" id="sidebar-storage-meta">LocalStorage</span>
           </div>
         </div>
       </div>
@@ -116,7 +261,6 @@
 
     <!-- Main Content Shell -->
     <div class="main-wrapper">
-      <!-- Top Header -->
       <header class="topbar">
         <div class="topbar-left">
           <button id="sidebar-open-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
@@ -126,40 +270,498 @@
           </button>
           <div>
             <h1 id="page-title" class="page-title">Dashboard</h1>
-            <p id="page-subtitle" class="page-subtitle">Academic records overview and matrix-computed class statistics</p>
+            <p id="page-subtitle" class="page-subtitle">Academic performance summary</p>
           </div>
         </div>
         <div class="topbar-right">
-          <span class="course-pill">LE2 • MATH 018</span>
+          <span id="topbar-role-pill" class="course-pill">Student Portal</span>
         </div>
       </header>
 
-      <!-- Active View Container -->
       <main class="main-content">
 
         <!-- =========================================================
-             VIEW 1: DASHBOARD
+             STUDENT VIEW 1: STUDENT DASHBOARD OVERVIEW
              ========================================================= -->
-        <section id="view-dashboard" class="view-section active" aria-labelledby="page-title">
-          <div id="dashboard-empty-banner" class="empty-hero hidden">
-            <div class="empty-hero-content">
-              <h2>Welcome to Student Academic Performance Analyzer</h2>
-              <p>There are currently no student or subject records saved in this browser. Start by adding students and subjects, or load the built-in demonstration dataset (including the MATH 018 verification test cases).</p>
-              <div class="button-row">
-                <button type="button" class="btn btn-primary" data-action="load-demo">Load Demo Data</button>
-                <button type="button" class="btn btn-secondary" data-navigate="students">Add First Student</button>
+        <section id="view-stu-dashboard" class="view-section" aria-label="Student Dashboard Overview">
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card kpi-accent">
+              <span class="kpi-label">Current GWA</span>
+              <strong id="stu-kpi-gwa" class="kpi-value">—</strong>
+              <span id="stu-kpi-gwa-hint" class="kpi-hint">Unit-weighted average</span>
+            </article>
+            <article class="kpi-card kpi-success">
+              <span class="kpi-label">Academic Standing</span>
+              <strong id="stu-kpi-standing" class="kpi-value kpi-value-sm">—</strong>
+              <span id="stu-kpi-scale-hint" class="kpi-hint">Based on your configured scale</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Enrolled Subjects</span>
+              <strong id="stu-kpi-subjects" class="kpi-value">0</strong>
+              <span id="stu-kpi-units-hint" class="kpi-hint">0 total credit units</span>
+            </article>
+            <article class="kpi-card kpi-warning">
+              <span class="kpi-label">Recorded Assessments</span>
+              <strong id="stu-kpi-assessments" class="kpi-value">0</strong>
+              <span id="stu-kpi-official-hint" class="kpi-hint">0 official grades linked</span>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Subject Grades Overview</h2>
+                  <p class="card-subtitle">Distinguishing professor-recorded official grades from your self-entered estimates</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-navigate="stu-gwa">GWA Calculator &rarr;</button>
+              </div>
+              <div id="stu-dashboard-subjects-wrap" class="table-wrap"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Assessments</h2>
+                  <p class="card-subtitle">Your latest recorded quizzes, activities, projects, and exams</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-navigate="stu-assessments">+ Record Score</button>
+              </div>
+              <div id="stu-dashboard-recent" class="activity-list"></div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Subject Performance Chart</h2>
+                  <p class="card-subtitle">Your personal percentage standing per subject</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-navigate="stu-analytics">Personal Analytics &rarr;</button>
+              </div>
+              <div id="stu-dashboard-chart" class="chart-container"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Pending / Incomplete Assessments</h2>
+                  <p class="card-subtitle">Categories in your grading schemes with no recorded scores yet</p>
+                </div>
+              </div>
+              <div id="stu-dashboard-incomplete" class="activity-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             STUDENT VIEW 2: MY SUBJECTS
+             ========================================================= -->
+        <section id="view-stu-subjects" class="view-section" aria-label="My Subjects">
+          <div class="split-layout">
+            <article class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 id="stu-sub-form-title" class="card-title">Add Personal Subject</h2>
+                  <p class="card-subtitle">Configure credit units and customizable grading weights totaling 100%.</p>
+                </div>
+              </div>
+              <form id="stu-subject-form" novalidate>
+                <input type="hidden" id="stu-sub-edit-id" value="">
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="stu-sub-code">Subject Code <span class="required">*</span></label>
+                    <input type="text" id="stu-sub-code" class="form-control" placeholder="e.g., MATH 018" maxlength="20" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="stu-sub-units">Credit Units <span class="required">*</span></label>
+                    <input type="number" id="stu-sub-units" class="form-control mono-input" value="3" min="0.5" max="30" step="0.5" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="stu-sub-name">Subject Name <span class="required">*</span></label>
+                  <input type="text" id="stu-sub-name" class="form-control" placeholder="e.g., Linear Algebra" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="stu-sub-period">Academic Period</label>
+                  <input type="text" id="stu-sub-period" class="form-control" value="1st Semester 2026-2027" maxlength="50">
+                </div>
+
+                <div class="components-section">
+                  <div class="components-header">
+                    <div>
+                      <span class="section-label">Assessment Categories &amp; Weights</span>
+                      <p class="field-help">Customize to match your professor's syllabus (Total = 100%).</p>
+                    </div>
+                    <span id="stu-sub-weight-badge" class="badge badge-complete">Total: 100%</span>
+                  </div>
+                  <div id="stu-sub-categories-list" class="components-list"></div>
+                  <div class="components-toolbar">
+                    <button type="button" id="btn-stu-add-cat" class="btn btn-ghost btn-sm">+ Add Category</button>
+                    <button type="button" id="btn-stu-reset-cat" class="btn btn-ghost btn-sm">Reset Default</button>
+                  </div>
+                </div>
+
+                <div id="stu-sub-error" class="alert alert-error hidden" role="alert"></div>
+
+                <div class="form-actions">
+                  <button type="submit" id="stu-sub-submit" class="btn btn-primary">Add Subject</button>
+                  <button type="button" id="stu-sub-cancel" class="btn btn-secondary hidden">Cancel Edit</button>
+                </div>
+              </form>
+            </article>
+
+            <div class="stack-col">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">My Enrolled Subjects</h2>
+                    <p id="stu-subjects-subtitle" class="card-subtitle">Your independent personal subject list</p>
+                  </div>
+                </div>
+                <div id="stu-subjects-list-wrap" class="subjects-grid"></div>
+              </article>
+
+              <article id="stu-official-grades-card" class="card hidden">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Official Professor-Recorded Grades</h2>
+                    <p class="card-subtitle">Published by your professor and linked to your Student ID or email (read-only)</p>
+                  </div>
+                </div>
+                <div id="stu-official-grades-wrap" class="table-wrap"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             STUDENT VIEW 3: MY SCORES & ASSESSMENTS
+             ========================================================= -->
+        <section id="view-stu-assessments" class="view-section" aria-label="My Scores and Assessments">
+          <div id="stu-ass-prereq" class="card empty-state-card hidden"></div>
+
+          <div id="stu-ass-workspace" class="stack-col">
+            <div class="toolbar-card toolbar-card-double">
+              <div class="toolbar-field">
+                <label for="stu-ass-subject-filter">Select Subject</label>
+                <select id="stu-ass-subject-filter" class="form-control"></select>
+              </div>
+              <div class="toolbar-field">
+                <label for="stu-ass-category-filter">Filter by Assessment Category</label>
+                <select id="stu-ass-category-filter" class="form-control">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Subject Standing Banner -->
+            <div id="stu-ass-summary-banner" class="card"></div>
+
+            <div class="split-layout">
+              <article class="card form-card">
+                <div class="card-header">
+                  <div>
+                    <h2 id="stu-ass-form-title" class="card-title">Add Assessment Score</h2>
+                    <p class="card-subtitle">Record quizzes, activities, seatworks, projects, labs, or exams.</p>
+                  </div>
+                </div>
+                <form id="stu-assessment-form" novalidate>
+                  <input type="hidden" id="stu-ass-edit-id" value="">
+
+                  <div class="form-group">
+                    <label for="stu-ass-title">Assessment Name <span class="required">*</span></label>
+                    <input type="text" id="stu-ass-title" class="form-control" placeholder="e.g., Quiz 1, Midterm Exam, Lab 2" maxlength="80" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="stu-ass-cat-select">Assessment Category <span class="required">*</span></label>
+                    <select id="stu-ass-cat-select" class="form-control"></select>
+                  </div>
+
+                  <div id="stu-ass-custom-cat-wrap" class="form-group hidden">
+                    <label for="stu-ass-custom-cat">Custom Category Name <span class="required">*</span></label>
+                    <input type="text" id="stu-ass-custom-cat" class="form-control" placeholder="e.g., Recitation, Case Study" maxlength="40">
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="stu-ass-score">Score Obtained <span class="required">*</span></label>
+                      <input type="number" id="stu-ass-score" class="form-control mono-input" min="0" step="0.01" placeholder="e.g., 18" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="stu-ass-max">Maximum Score <span class="required">*</span></label>
+                      <input type="number" id="stu-ass-max" class="form-control mono-input" min="0.01" step="0.01" placeholder="e.g., 20" required>
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="stu-ass-date">Assessment Date <span class="required">*</span></label>
+                      <input type="date" id="stu-ass-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="stu-ass-opt-weight">Optional Weight % <span class="optional">(Optional)</span></label>
+                      <input type="number" id="stu-ass-opt-weight" class="form-control mono-input" min="0.01" max="100" step="0.01" placeholder="Auto">
+                    </div>
+                  </div>
+
+                  <div class="grade-preview-bar">
+                    <div class="grade-preview-info">
+                      <span class="preview-label">Calculated Percentage</span>
+                      <span id="stu-ass-pct-formula" class="preview-formula mono-text">Enter score &amp; total</span>
+                    </div>
+                    <div id="stu-ass-pct-badge"><span class="badge badge-neutral">—</span></div>
+                  </div>
+
+                  <div id="stu-ass-error" class="alert alert-error hidden" role="alert"></div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="stu-ass-submit" class="btn btn-primary">Save Assessment</button>
+                    <button type="button" id="stu-ass-cancel" class="btn btn-secondary hidden">Cancel Edit</button>
+                  </div>
+                </form>
+              </article>
+
+              <div class="stack-col">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Category Performance Breakdown</h2>
+                      <p class="card-subtitle">Weighted contribution per configured grading category</p>
+                    </div>
+                  </div>
+                  <div id="stu-ass-category-bars" class="component-bars-list"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Recorded Assessments</h2>
+                      <p id="stu-ass-table-sub" class="card-subtitle">All scores for selected subject</p>
+                    </div>
+                  </div>
+                  <div id="stu-ass-table-wrap" class="table-wrap"></div>
+                </article>
               </div>
             </div>
           </div>
+        </section>
 
+        <!-- =========================================================
+             STUDENT VIEW 4: GWA CALCULATOR
+             ========================================================= -->
+        <section id="view-stu-gwa" class="view-section" aria-label="GWA Calculator">
+          <div class="toolbar-card">
+            <div class="toolbar-field">
+              <label for="stu-gwa-method-select">GWA Calculation Method</label>
+              <select id="stu-gwa-method-select" class="form-control">
+                <option value="weighted">Unit-Weighted Average — Σ(Units × Grade) ÷ Σ(Units)</option>
+                <option value="simple">Simple Average — Σ(Grade) ÷ Number of Subjects</option>
+              </select>
+            </div>
+            <div class="toolbar-field">
+              <label for="stu-gwa-preset-select">Grade Conversion Scale (Configurable)</label>
+              <select id="stu-gwa-preset-select" class="form-control">
+                <option value="ph_1_5">1.00 – 5.00 University Scale (1.00 Highest)</option>
+                <option value="gpa_4">4.00 – 0.00 GPA Scale (4.00 Highest)</option>
+                <option value="pct_100">Direct Percentage Scale (0 – 100%)</option>
+                <option value="custom">Custom User-Defined Scale</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="btn-open-scale-modal" class="btn btn-secondary">Customize Scale Table</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card kpi-accent">
+              <span class="kpi-label">Calculated GWA</span>
+              <strong id="gwa-kpi-value" class="kpi-value">—</strong>
+              <span id="gwa-kpi-method-hint" class="kpi-hint">Unit-weighted average</span>
+            </article>
+            <article class="kpi-card kpi-success">
+              <span class="kpi-label">Academic Standing</span>
+              <strong id="gwa-kpi-standing" class="kpi-value kpi-value-sm">—</strong>
+              <span id="gwa-kpi-scale-name" class="kpi-hint">Active conversion scale</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Subjects Included</span>
+              <strong id="gwa-kpi-included" class="kpi-value">0</strong>
+              <span id="gwa-kpi-excluded-hint" class="kpi-hint">0 excluded</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Total Credit Units</span>
+              <strong id="gwa-kpi-units" class="kpi-value">0</strong>
+              <span class="kpi-hint">Included in calculation</span>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Calculation Breakdown &amp; Formula</h2>
+                <p id="gwa-formula-desc" class="card-subtitle">Transparent explanation of how your current GWA is calculated</p>
+              </div>
+              <div class="legend-pills">
+                <span class="badge badge-official">Official (Professor)</span>
+                <span class="badge badge-estimated">Estimated (Student)</span>
+                <span class="badge badge-neutral">Manual Entry</span>
+              </div>
+            </div>
+            <div id="gwa-formula-box" class="math-formula-box"></div>
+            <div id="gwa-included-table-wrap" class="table-wrap mt-md"></div>
+          </article>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add Manual Subject or Grade Override</h2>
+                  <p class="card-subtitle">Include external subjects or simulate target grades without modifying professor records</p>
+                </div>
+              </div>
+              <form id="gwa-manual-form" novalidate>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="gwa-man-code">Subject Code <span class="required">*</span></label>
+                    <input type="text" id="gwa-man-code" class="form-control" placeholder="e.g., PE 102" maxlength="20" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="gwa-man-units">Credit Units <span class="required">*</span></label>
+                    <input type="number" id="gwa-man-units" class="form-control mono-input" value="2" min="0.5" max="30" step="0.5" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="gwa-man-name">Subject Name <span class="required">*</span></label>
+                  <input type="text" id="gwa-man-name" class="form-control" placeholder="e.g., Physical Education 2" maxlength="80" required>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="gwa-man-type">Input Format</label>
+                    <select id="gwa-man-type" class="form-control">
+                      <option value="percent">Percentage Score (0–100%, auto-converted)</option>
+                      <option value="direct">Direct Grade Point (e.g., 1.50 or 3.70)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="gwa-man-grade">Grade Value <span class="required">*</span></label>
+                    <input type="number" id="gwa-man-grade" class="form-control mono-input" step="0.01" placeholder="e.g., 91.5 or 1.50" required>
+                  </div>
+                </div>
+                <div id="gwa-man-error" class="alert alert-error hidden" role="alert"></div>
+                <button type="submit" class="btn btn-primary">Add to GWA Calculation</button>
+              </form>
+              <div id="gwa-manual-list-wrap" class="mt-md"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Excluded Subjects &amp; Transparency Notice</h2>
+                  <p class="card-subtitle">Subjects omitted because they lack sufficient grade information or units</p>
+                </div>
+              </div>
+              <div id="gwa-excluded-wrap"></div>
+              <div class="alert alert-info mt-md">
+                <strong>Important Note on GWA Conversion:</strong> Grading conversion tables vary across universities and departments. Percentage scores are converted using your configurable scale above, and grades entered by you are always marked <em>Estimated</em> to distinguish them from <em>Official</em> professor-recorded grades.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             STUDENT VIEW 5: PERSONAL STUDENT ANALYTICS
+             ========================================================= -->
+        <section id="view-stu-analytics" class="view-section" aria-label="Student Personal Analytics">
+          <div class="alert alert-info" style="margin-top:0;">
+            <strong>Private Personal Analytics:</strong> All charts and insights below reflect exclusively your personal student workspace records. No other student's information is accessed or compared.
+          </div>
+
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card kpi-accent">
+              <span class="kpi-label">Current GWA</span>
+              <strong id="stuan-kpi-gwa" class="kpi-value">—</strong>
+              <span id="stuan-kpi-standing" class="kpi-hint">—</span>
+            </article>
+            <article class="kpi-card kpi-success">
+              <span class="kpi-label">Highest Performing Subject</span>
+              <strong id="stuan-kpi-high" class="kpi-value">—</strong>
+              <span id="stuan-kpi-high-name" class="kpi-hint">—</span>
+            </article>
+            <article class="kpi-card kpi-warning">
+              <span class="kpi-label">Lowest Performing Subject</span>
+              <strong id="stuan-kpi-low" class="kpi-value">—</strong>
+              <span id="stuan-kpi-low-name" class="kpi-hint">—</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Overall Assessment Avg</span>
+              <strong id="stuan-kpi-ass-avg" class="kpi-value">—</strong>
+              <span id="stuan-kpi-ass-count" class="kpi-hint">0 assessments logged</span>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Subject-by-Subject Performance</h2>
+                  <p class="card-subtitle">Comparison across your enrolled subjects (%)</p>
+                </div>
+              </div>
+              <div id="stuan-subject-chart" class="chart-container"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Performance by Assessment Category</h2>
+                  <p class="card-subtitle">Average percentage score across your quizzes, activities, projects, and exams</p>
+                </div>
+              </div>
+              <div id="stuan-category-bars" class="component-bars-list"></div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Chronological Score Trend</h2>
+                  <p class="card-subtitle">Your personal assessment percentage progression over time</p>
+                </div>
+              </div>
+              <div id="stuan-trend-chart" class="chart-container"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Areas Needing Improvement</h2>
+                  <p class="card-subtitle">Subjects or categories below 80% or missing required scores</p>
+                </div>
+              </div>
+              <div id="stuan-improvement-list" class="activity-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             PROFESSOR VIEW 1: PROFESSOR DASHBOARD OVERVIEW
+             ========================================================= -->
+        <section id="view-prof-dashboard" class="view-section" aria-label="Professor Dashboard">
           <div class="toolbar-card">
             <div class="toolbar-field">
               <label for="dashboard-subject-select">Selected Subject for Class Metrics</label>
               <select id="dashboard-subject-select" class="form-control"></select>
             </div>
             <div class="toolbar-actions">
-              <button type="button" class="btn btn-secondary" data-navigate="grades">Record Grades</button>
-              <button type="button" class="btn btn-primary" data-navigate="linalg">Inspect Linear Algebra</button>
+              <button type="button" class="btn btn-secondary" data-navigate="grades">Manage Grades</button>
+              <button type="button" class="btn btn-primary" data-navigate="analysis">Analytics &amp; Mathematics</button>
             </div>
           </div>
 
@@ -201,9 +803,9 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Selected Subject Summary</h2>
-                  <p id="dashboard-subject-summary-sub" class="card-subtitle">Weighted grades computed via g = Xw</p>
+                  <p id="dashboard-subject-summary-sub" class="card-subtitle">Weighted grades and official status</p>
                 </div>
-                <button type="button" class="btn btn-ghost btn-sm" data-navigate="analysis">Full Analysis &rarr;</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-navigate="analysis">Full Analytics &rarr;</button>
               </div>
               <div id="dashboard-subject-table-wrap" class="table-wrap"></div>
             </article>
@@ -211,8 +813,8 @@
             <article class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Recent Academic Activity</h2>
-                  <p class="card-subtitle">Latest changes stored in this browser</p>
+                  <h2 class="card-title">Recent Grade &amp; Workspace Updates</h2>
+                  <p class="card-subtitle">Latest faculty actions saved in browser storage</p>
                 </div>
               </div>
               <div id="dashboard-activities" class="activity-list"></div>
@@ -221,7 +823,7 @@
         </section>
 
         <!-- =========================================================
-             VIEW 2: STUDENT MANAGEMENT
+             PROFESSOR VIEW 2: STUDENT MANAGEMENT (PRESERVED & ENHANCED)
              ========================================================= -->
         <section id="view-students" class="view-section" aria-label="Student Management">
           <div class="split-layout">
@@ -229,7 +831,7 @@
               <div class="card-header">
                 <div>
                   <h2 id="student-form-title" class="card-title">Add New Student</h2>
-                  <p class="card-subtitle">Student IDs are generated automatically.</p>
+                  <p class="card-subtitle">Student IDs are generated automatically. Matching email links official grades to the student's portal.</p>
                 </div>
               </div>
               <form id="student-form" novalidate>
@@ -246,8 +848,19 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="student-section-input">Course / Section <span class="optional">(Optional)</span></label>
-                  <input type="text" id="student-section-input" class="form-control" placeholder="e.g., BSIT 2-4" maxlength="50">
+                  <label for="student-email-input">Student Email <span class="optional">(Links Student Portal)</span></label>
+                  <input type="email" id="student-email-input" class="form-control" placeholder="e.g., axel@student.edu" maxlength="100">
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="student-section-input">Course / Section</label>
+                    <input type="text" id="student-section-input" class="form-control" placeholder="e.g., BSIT 2-4" maxlength="50">
+                  </div>
+                  <div class="form-group">
+                    <label for="student-period-input">Academic Period</label>
+                    <input type="text" id="student-period-input" class="form-control" value="1st Semester 2026-2027" maxlength="50">
+                  </div>
                 </div>
 
                 <div id="student-form-error" class="alert alert-error hidden" role="alert"></div>
@@ -265,12 +878,16 @@
                   <h2 class="card-title">Student Directory</h2>
                   <p id="student-count-subtitle" class="card-subtitle">0 students enrolled</p>
                 </div>
-                <div class="search-box">
-                  <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="M21 21l-4.35-4.35"/>
-                  </svg>
-                  <input type="search" id="student-search-input" class="form-control" placeholder="Search by name, ID, or section..." aria-label="Search students">
+                <div class="toolbar-actions">
+                  <select id="student-section-filter" class="form-control" style="width:auto;min-width:140px;" aria-label="Filter by section">
+                    <option value="all">All Sections</option>
+                  </select>
+                  <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="search" id="student-search-input" class="form-control" placeholder="Search by name, ID, email..." aria-label="Search students">
+                  </div>
                 </div>
               </div>
               <div id="students-table-wrap" class="table-wrap"></div>
@@ -279,7 +896,7 @@
         </section>
 
         <!-- =========================================================
-             VIEW 3: SUBJECT MANAGEMENT
+             PROFESSOR VIEW 3: SUBJECT MANAGEMENT (PRESERVED & ENHANCED)
              ========================================================= -->
         <section id="view-subjects" class="view-section" aria-label="Subject Management">
           <div class="split-layout">
@@ -287,7 +904,7 @@
               <div class="card-header">
                 <div>
                   <h2 id="subject-form-title" class="card-title">Add New Subject</h2>
-                  <p class="card-subtitle">Configure assessment components totaling exactly 100%.</p>
+                  <p class="card-subtitle">Configure credit units and assessment weights totaling exactly 100%.</p>
                 </div>
               </div>
               <form id="subject-form" novalidate>
@@ -299,9 +916,19 @@
                     <input type="text" id="subject-code-input" class="form-control" placeholder="e.g., MATH 018" maxlength="20" required>
                   </div>
                   <div class="form-group">
-                    <label for="subject-name-input">Subject Name <span class="required">*</span></label>
-                    <input type="text" id="subject-name-input" class="form-control" placeholder="e.g., Linear Algebra" maxlength="80" required>
+                    <label for="subject-units-input">Credit Units <span class="required">*</span></label>
+                    <input type="number" id="subject-units-input" class="form-control mono-input" value="3" min="0.5" max="30" step="0.5" required>
                   </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="subject-name-input">Subject Name <span class="required">*</span></label>
+                  <input type="text" id="subject-name-input" class="form-control" placeholder="e.g., Linear Algebra" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="subject-period-input">Academic Period</label>
+                  <input type="text" id="subject-period-input" class="form-control" value="1st Semester 2026-2027" maxlength="50">
                 </div>
 
                 <div class="components-section">
@@ -343,17 +970,17 @@
         </section>
 
         <!-- =========================================================
-             VIEW 4: GRADE MANAGEMENT
+             PROFESSOR VIEW 4: GRADE MANAGEMENT (OFFICIAL GRADES & ASSESSMENTS)
              ========================================================= -->
         <section id="view-grades" class="view-section" aria-label="Grade Management">
           <div id="grades-prereq-empty" class="card empty-state-card hidden"></div>
 
-          <div id="grades-workspace">
+          <div id="grades-workspace" class="stack-col">
             <article class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Record / Update Student Scores</h2>
-                  <p class="card-subtitle">Enter scores between 0 and 100 (decimals allowed). Leave missing scores blank to mark as Incomplete.</p>
+                  <h2 class="card-title">Record / Publish Official Student Grades</h2>
+                  <p class="card-subtitle">Enter component percentage scores (0–100) or record granular assessments below. Published grades sync automatically to linked student accounts.</p>
                 </div>
               </div>
 
@@ -370,14 +997,32 @@
                 </div>
 
                 <div id="grade-duplicate-notice" class="alert alert-info hidden" role="status">
-                  Existing grade record detected for this student and subject. Saving will update the existing record (duplicate records are prevented).
+                  Existing grade record detected for this student and subject. Saving will update the existing record.
                 </div>
 
                 <div id="grade-score-inputs" class="score-inputs-grid"></div>
 
-                <div class="grade-preview-bar">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="grade-override-input">Official Final Grade Override <span class="optional">(Optional, 0–100)</span></label>
+                    <input type="number" id="grade-override-input" class="form-control mono-input" min="0" max="100" step="0.01" placeholder="Leave blank to use weighted calculation">
+                  </div>
+                  <div class="form-group">
+                    <label for="grade-remarks-input">Professor Remarks <span class="optional">(Optional)</span></label>
+                    <input type="text" id="grade-remarks-input" class="form-control" placeholder="e.g., Official Midterm Standing" maxlength="100">
+                  </div>
+                </div>
+
+                <div class="checkbox-row">
+                  <input type="checkbox" id="grade-is-official-check" checked>
+                  <label for="grade-is-official-check">
+                    <strong>Publish as Official Grade</strong> — visible as an official professor-recorded grade in the student's portal
+                  </label>
+                </div>
+
+                <div class="grade-preview-bar mt-sm">
                   <div class="grade-preview-info">
-                    <span class="preview-label">Calculated Weighted Grade (Dot Product x &middot; w)</span>
+                    <span class="preview-label">Calculated Weighted Grade</span>
                     <span id="grade-preview-formula" class="preview-formula mono-text">Enter all scores to compute</span>
                   </div>
                   <div id="grade-preview-result" class="preview-result">
@@ -388,10 +1033,47 @@
                 <div id="grade-form-error" class="alert alert-error hidden" role="alert"></div>
 
                 <div class="form-actions">
-                  <button type="submit" id="grade-submit-btn" class="btn btn-primary">Save Grade Record</button>
+                  <button type="submit" id="grade-submit-btn" class="btn btn-primary">Save &amp; Publish Official Grade</button>
                   <button type="button" id="grade-clear-btn" class="btn btn-secondary">Clear Inputs</button>
                 </div>
               </form>
+            </article>
+
+            <!-- Granular Professor Assessments Card -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Individual Assessment Records (Selected Student &amp; Subject)</h2>
+                  <p class="card-subtitle">Log individual quizzes, activities, projects, or exams; component score recalculates automatically.</p>
+                </div>
+              </div>
+              <form id="prof-assessment-form" class="inline-grid-form" novalidate>
+                <div class="form-group">
+                  <label for="prof-ass-title">Assessment Title</label>
+                  <input type="text" id="prof-ass-title" class="form-control" placeholder="e.g., Quiz 2" required>
+                </div>
+                <div class="form-group">
+                  <label for="prof-ass-comp">Category</label>
+                  <select id="prof-ass-comp" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label for="prof-ass-score">Score</label>
+                  <input type="number" id="prof-ass-score" class="form-control mono-input" min="0" step="0.01" placeholder="18" required>
+                </div>
+                <div class="form-group">
+                  <label for="prof-ass-max">Max</label>
+                  <input type="number" id="prof-ass-max" class="form-control mono-input" min="0.01" step="0.01" placeholder="20" required>
+                </div>
+                <div class="form-group">
+                  <label for="prof-ass-date">Date</label>
+                  <input type="date" id="prof-ass-date" class="form-control" required>
+                </div>
+                <div class="form-group" style="justify-content:flex-end;">
+                  <button type="submit" class="btn btn-secondary">+ Add Item</button>
+                </div>
+              </form>
+              <div id="prof-ass-error" class="alert alert-error hidden" role="alert"></div>
+              <div id="prof-assessments-table-wrap" class="table-wrap mt-sm"></div>
             </article>
 
             <article class="card">
@@ -401,7 +1083,7 @@
                   <p id="gradebook-subtitle" class="card-subtitle">All students and recorded assessment scores</p>
                 </div>
                 <div class="legend-pills">
-                  <span class="badge badge-complete">Complete</span>
+                  <span class="badge badge-official">Official</span>
                   <span class="badge badge-incomplete">Incomplete</span>
                   <span class="badge badge-neutral">No Record</span>
                 </div>
@@ -412,22 +1094,31 @@
         </section>
 
         <!-- =========================================================
-             VIEW 5: PERFORMANCE ANALYSIS
+             PROFESSOR VIEW 5: ANALYTICS & MATHEMATICS
              ========================================================= -->
-        <section id="view-analysis" class="view-section" aria-label="Performance Analysis">
-          <div class="toolbar-card">
+        <section id="view-analysis" class="view-section" aria-label="Analytics and Mathematics">
+          <div class="toolbar-card toolbar-card-triple">
             <div class="toolbar-field">
-              <label for="analysis-subject-select">Select Subject to Analyze</label>
+              <label for="analysis-period-select">Academic Period</label>
+              <select id="analysis-period-select" class="form-control">
+                <option value="all">All Periods</option>
+              </select>
+            </div>
+            <div class="toolbar-field">
+              <label for="analysis-subject-select">Subject</label>
               <select id="analysis-subject-select" class="form-control"></select>
             </div>
-            <div class="toolbar-actions">
-              <button type="button" class="btn btn-secondary" data-navigate="linalg">View Step-by-Step Matrix Math</button>
+            <div class="toolbar-field">
+              <label for="analysis-student-filter">Filter by Student</label>
+              <select id="analysis-student-filter" class="form-control">
+                <option value="all">All Students</option>
+              </select>
             </div>
           </div>
 
           <div id="analysis-empty-state" class="card empty-state-card hidden"></div>
 
-          <div id="analysis-content">
+          <div id="analysis-content" class="stack-col">
             <div class="kpi-grid kpi-grid-4">
               <article class="kpi-card kpi-accent">
                 <span class="kpi-label">Class Average</span>
@@ -445,9 +1136,9 @@
                 <span id="analysis-lowest-name" class="kpi-hint">—</span>
               </article>
               <article class="kpi-card">
-                <span class="kpi-label">Incomplete / Excluded</span>
-                <strong id="analysis-incomplete-count" class="kpi-value">0</strong>
-                <span class="kpi-hint">Excluded from matrix averages</span>
+                <span class="kpi-label">Academic Support Needed</span>
+                <strong id="analysis-support-count" class="kpi-value">0</strong>
+                <span id="analysis-incomplete-hint" class="kpi-hint">Below 75% or incomplete</span>
               </article>
             </div>
 
@@ -455,8 +1146,8 @@
               <article class="card">
                 <div class="card-header">
                   <div>
-                    <h2 class="card-title">Weighted Grade Comparison</h2>
-                    <p class="card-subtitle">Bar chart of final grades calculated via g = Xw (complete records only)</p>
+                    <h2 class="card-title">Individual Student Grade Comparison</h2>
+                    <p class="card-subtitle">Weighted final grades compared against class average</p>
                   </div>
                 </div>
                 <div id="analysis-bar-chart" class="chart-container"></div>
@@ -465,8 +1156,8 @@
               <article class="card">
                 <div class="card-header">
                   <div>
-                    <h2 class="card-title">Assessment Component Averages</h2>
-                    <p class="card-subtitle">Column averages derived from score matrix X</p>
+                    <h2 class="card-title">Assessment Category Analysis</h2>
+                    <p class="card-subtitle">Class average score per assessment category</p>
                   </div>
                 </div>
                 <div id="analysis-component-bars" class="component-bars-list"></div>
@@ -474,11 +1165,43 @@
               </article>
             </div>
 
+            <div class="two-col-grid">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Class Average per Subject</h2>
+                    <p class="card-subtitle">Cross-subject comparison across configured courses</p>
+                  </div>
+                </div>
+                <div id="analysis-subject-comparison" class="component-bars-list"></div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Performance Distribution</h2>
+                    <p class="card-subtitle">Grade bracket spread for the selected subject</p>
+                  </div>
+                </div>
+                <div id="analysis-distribution" class="component-bars-list"></div>
+              </article>
+            </div>
+
+            <article id="analysis-support-card" class="card hidden">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Students Who May Need Academic Support</h2>
+                  <p class="card-subtitle">Flagged for weighted grades below 75.00% or missing required assessments</p>
+                </div>
+              </div>
+              <div id="analysis-support-table-wrap" class="table-wrap"></div>
+            </article>
+
             <article class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Individual Student Performance Comparison</h2>
-                  <p class="card-subtitle">Ranked complete records compared against the class average</p>
+                  <h2 class="card-title">Ranked Student Performance Comparison</h2>
+                  <p class="card-subtitle">Complete records ranked against class average</p>
                 </div>
               </div>
               <div id="analysis-comparison-table-wrap" class="table-wrap"></div>
@@ -488,7 +1211,7 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Incomplete Records (Excluded from Class Averages)</h2>
-                  <p class="card-subtitle">Students missing one or more required assessment scores do not receive a final grade.</p>
+                  <p class="card-subtitle">Students missing one or more required assessment scores do not receive a computed final grade.</p>
                 </div>
               </div>
               <div id="analysis-incomplete-table-wrap" class="table-wrap"></div>
@@ -497,157 +1220,96 @@
         </section>
 
         <!-- =========================================================
-             VIEW 6: LINEAR ALGEBRA COMPUTATION AND EXPLANATION
+             PROFESSOR VIEW 6: REPORTS
              ========================================================= -->
-        <section id="view-linalg" class="view-section" aria-label="Linear Algebra Computations">
-          <div class="toolbar-card toolbar-card-double">
+        <section id="view-prof-reports" class="view-section" aria-label="Performance Reports">
+          <div class="toolbar-card toolbar-card-triple no-print">
             <div class="toolbar-field">
-              <label for="linalg-subject-select">Subject (Defines Matrix X &amp; Weight Vector w)</label>
-              <select id="linalg-subject-select" class="form-control"></select>
+              <label for="report-type-select">Report Type</label>
+              <select id="report-type-select" class="form-control">
+                <option value="class_summary">Class Subject Grade Report</option>
+                <option value="support_alert">Academic Support &amp; Incomplete Report</option>
+                <option value="student_individual">Individual Student Performance Report</option>
+              </select>
             </div>
-            <div class="toolbar-field">
-              <label for="linalg-student-select">Student (For Vector &amp; Dot Product Demonstration)</label>
-              <select id="linalg-student-select" class="form-control"></select>
+            <div class="toolbar-field" id="report-subject-field">
+              <label for="report-subject-select">Subject</label>
+              <select id="report-subject-select" class="form-control"></select>
+            </div>
+            <div class="toolbar-field hidden" id="report-student-field">
+              <label for="report-student-select">Student</label>
+              <select id="report-student-select" class="form-control"></select>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="btn-export-csv" class="btn btn-secondary">Export CSV</button>
+              <button type="button" id="btn-print-report" class="btn btn-primary">Print / Save PDF</button>
             </div>
           </div>
 
-          <div id="linalg-empty-state" class="card empty-state-card hidden"></div>
-
-          <div id="linalg-content" class="linalg-stack">
-            <!-- Section A: Vectors -->
-            <article class="card math-card">
-              <div class="card-header">
-                <div>
-                  <span class="math-step-tag">Concept A</span>
-                  <h2 class="card-title">Vectors: Student Assessment Score Vector</h2>
-                  <p class="card-subtitle">Representing an individual student's scores as a row vector <strong>x</strong> and weights as vector <strong>w</strong>.</p>
-                </div>
-              </div>
-              <div id="linalg-section-vectors" class="math-body"></div>
-            </article>
-
-            <!-- Section B: Dot Product -->
-            <article class="card math-card">
-              <div class="card-header">
-                <div>
-                  <span class="math-step-tag">Concept B</span>
-                  <h2 class="card-title">Dot Product: Individual Weighted Grade</h2>
-                  <p class="card-subtitle">Computing <strong>Grade = x &middot; w</strong> by multiplying corresponding entries and summing the products.</p>
-                </div>
-              </div>
-              <div id="linalg-section-dot" class="math-body"></div>
-            </article>
-
-            <!-- Section C: Matrix Representation -->
-            <article class="card math-card">
-              <div class="card-header">
-                <div>
-                  <span class="math-step-tag">Concept C</span>
-                  <h2 class="card-title">Matrix Representation: Class Score Matrix X</h2>
-                  <p class="card-subtitle">Organizing multiple complete student records into an <em>m &times; n</em> matrix where rows are students and columns are assessments.</p>
-                </div>
-              </div>
-              <div id="linalg-section-matrix" class="math-body"></div>
-            </article>
-
-            <!-- Section D: Matrix-Vector Multiplication -->
-            <article class="card math-card">
-              <div class="card-header">
-                <div>
-                  <span class="math-step-tag">Concept D</span>
-                  <h2 class="card-title">Matrix-Vector Multiplication: g = Xw</h2>
-                  <p class="card-subtitle">Calculating the weighted grades of all complete students simultaneously in one linear transformation.</p>
-                </div>
-              </div>
-              <div id="linalg-section-matvec" class="math-body"></div>
-            </article>
-
-            <!-- Section E: Matrix-Based Class Analysis -->
-            <article class="card math-card">
-              <div class="card-header">
-                <div>
-                  <span class="math-step-tag">Concept E</span>
-                  <h2 class="card-title">Matrix-Based Class Analysis: Column Averages</h2>
-                  <p class="card-subtitle">Summing each column of matrix <strong>X</strong> and dividing by the number of complete students <em>m</em>.</p>
-                </div>
-              </div>
-              <div id="linalg-section-colavg" class="math-body"></div>
-            </article>
-          </div>
+          <article id="report-preview-card" class="card report-sheet"></article>
         </section>
 
         <!-- =========================================================
-             VIEW 7: SETTINGS
+             SHARED VIEW: MY PROFILE
              ========================================================= -->
-        <section id="view-settings" class="view-section" aria-label="Settings and Data Storage">
+        <section id="view-profile" class="view-section" aria-label="My Profile">
           <div class="two-col-grid">
             <article class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Demonstration &amp; Storage Controls</h2>
-                  <p class="card-subtitle">Quickly populate fictional sample data or reset the application.</p>
+                  <h2 class="card-title">Profile Information</h2>
+                  <p class="card-subtitle">Saved locally in this browser for the selected role</p>
                 </div>
+                <span id="profile-role-badge" class="badge badge-primary">Student</span>
               </div>
-              <div class="settings-action-list">
-                <div class="settings-action-item">
-                  <div>
-                    <h3>Load Demo Data</h3>
-                    <p>Loads fictional students and two subjects: <strong>MATH 018</strong> (containing the exact Part 7 verification dataset: Student A <code>[85, 90, 78]</code>, Student B <code>[70, 75, 80]</code>, plus one incomplete student) and <strong>CS 102</strong> (5 complete students + 1 incomplete student).</p>
-                  </div>
-                  <button type="button" id="btn-load-demo" class="btn btn-primary" data-action="load-demo">Load Demo Data</button>
+              <form id="profile-form" novalidate>
+                <div class="form-group">
+                  <label for="profile-email">Email Address</label>
+                  <input type="email" id="profile-email" class="form-control" maxlength="100">
                 </div>
-
-                <div class="settings-action-item settings-danger-item">
-                  <div>
-                    <h3>Reset All Data</h3>
-                    <p>Permanently clears all students, subjects, grade records, and activity logs stored in this browser. A confirmation prompt will appear first.</p>
-                  </div>
-                  <button type="button" id="btn-reset-data" class="btn btn-danger">Reset All Data</button>
+                <div id="profile-student-code-group" class="form-group">
+                  <label for="profile-student-code">Student ID</label>
+                  <input type="text" id="profile-student-code" class="form-control mono-input" maxlength="24">
                 </div>
-              </div>
+                <div class="form-group">
+                  <label for="profile-fullname">Full Name <span class="required">*</span></label>
+                  <input type="text" id="profile-fullname" class="form-control" required maxlength="80">
+                </div>
+                <div class="form-group">
+                  <label for="profile-section" id="profile-section-label">Course / Section</label>
+                  <input type="text" id="profile-section" class="form-control" maxlength="60">
+                </div>
+                <div id="profile-form-error" class="alert alert-error hidden" role="alert"></div>
+                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+              </form>
             </article>
 
-            <article class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">LocalStorage Information</h2>
-                  <p class="card-subtitle">Browser-side persistence summary</p>
+            <div class="stack-col">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Local Browser Storage Notice</h2>
+                    <p class="card-subtitle">How your application data is saved</p>
+                  </div>
                 </div>
-              </div>
-              <div id="settings-storage-summary" class="storage-summary-grid"></div>
-              <div class="alert alert-info mt-md">
-                <strong>Important Storage Notice:</strong> All academic records are stored exclusively in this browser's <code>localStorage</code>. Data persists after refreshing or reopening the browser on this device, but does <strong>not</strong> synchronize across different devices, browsers, or cloud accounts. Only fictional demonstration data should be used.
-              </div>
-            </article>
-          </div>
-
-          <article class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Mathematical &amp; System Rules</h2>
-                <p class="card-subtitle">Core Linear Algebra constraints enforced by the application</p>
-              </div>
+                <div class="alert alert-info" style="margin-top:0;">
+                  All student records, subjects, assessments, and professor grades are stored locally in this browser via <code>localStorage</code>. Data persists after refreshing or reopening the page on this browser, but does <strong>not</strong> synchronize between different devices or browsers.
+                </div>
+              </article>
             </div>
-            <ul class="rules-list">
-              <li>All assessment scores must be numeric values between <strong>0</strong> and <strong>100</strong> (decimal values supported).</li>
-              <li>Assessment component weights for every subject must total exactly <strong>100%</strong> (within floating-point tolerance) and are converted to decimals before multiplication.</li>
-              <li>Individual weighted grades are computed via the <strong>dot product</strong> (<code>Grade = x &middot; w</code>), and class-wide weighted grades via <strong>matrix-vector multiplication</strong> (<code>g = Xw</code>).</li>
-              <li>Intermediate floating-point products are preserved without premature rounding; displayed final grades and averages are rounded to <strong>two decimal places</strong>.</li>
-              <li>Records missing one or more required assessment scores are marked <strong>Incomplete</strong> and excluded from matrix operations and class averages.</li>
-            </ul>
-          </article>
+          </div>
         </section>
 
       </main>
     </div>
   </div>
 
-  <!-- Individual Student Record Modal -->
+  <!-- Individual Student Record Modal (Professor View) -->
   <div id="student-record-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
         <div>
-          <h2 id="record-modal-title" class="modal-title">Student Academic Record</h2>
+          <h2 id="record-modal-title" class="modal-title">Student Academic Profile</h2>
           <p id="record-modal-subtitle" class="modal-subtitle"></p>
         </div>
         <button type="button" class="icon-btn" data-close-modal="student-record-modal" aria-label="Close modal">
@@ -659,6 +1321,59 @@
       <div id="student-record-modal-body" class="modal-body"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-close-modal="student-record-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configurable Grade Conversion Scale Modal (Student GWA) -->
+  <div id="scale-editor-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="scale-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="scale-modal-title" class="modal-title">Configure Grade Conversion Scale</h2>
+          <p class="modal-subtitle">Customize percentage thresholds and grade point equivalents to match your institution's grading policy.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="scale-editor-modal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="scale-custom-name">Scale Label</label>
+            <input type="text" id="scale-custom-name" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="scale-custom-direction">Grade Direction</label>
+            <select id="scale-custom-direction" class="form-control">
+              <option value="lower_better">Lower is Better (e.g., 1.00 Highest, 3.00 Passing)</option>
+              <option value="higher_better">Higher is Better (e.g., 4.00 GPA or 100%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Min Percentage (%)</th>
+                <th>Grade Equivalent</th>
+                <th>Academic Standing Label</th>
+                <th class="actions-cell">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="scale-tiers-tbody"></tbody>
+          </table>
+        </div>
+        <div class="mt-sm">
+          <button type="button" id="btn-add-scale-tier" class="btn btn-ghost btn-sm">+ Add Grade Tier</button>
+        </div>
+        <div id="scale-editor-error" class="alert alert-error hidden" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="scale-editor-modal">Cancel</button>
+        <button type="button" id="btn-save-scale-config" class="btn btn-primary">Save Conversion Scale</button>
       </div>
     </div>
   </div>
@@ -687,6 +1402,8 @@
   <!-- Toast Notification Stack -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="js/math-engine.js"></script>
+  <script src="js/api-client.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
